@@ -92,9 +92,8 @@ function removeUploadedVehicleImage(?string $image): void
 api_require_method('GET', 'POST', 'PUT', 'DELETE');
 $method = $_SERVER['REQUEST_METHOD'];
 
-// Leitura exige login; alterações exigem perfil de administrador.
+// O catálogo pode ser consultado publicamente; alterações exigem administrador.
 if ($method === 'GET') {
-    api_require_login();
     $pdo = db();
     $id = isset($_GET['id']) ? api_valid_id($_GET['id']) : null;
 

@@ -8,7 +8,7 @@ Sistema acadêmico para concessionária de veículos, com **backend PHP 8 / MySQ
 2. No painel do XAMPP, inicie **Apache** e **MySQL**. O backend conecta ao MySQL/MariaDB em `127.0.0.1:3306` por padrão.
 3. No phpMyAdmin, importe `backend/config/database.sql`. O script cria/seleciona `softcar`, as tabelas relacionadas e os dados iniciais.
 4. A conexão usa os valores padrão do XAMPP (`127.0.0.1:3306`, banco `softcar`, usuário `root`, senha vazia). Se precisar alterar esses valores, crie `backend/config/database.config.php` e edite a configuração. Esse arquivo é opcional e ignorado pelo Git.
-5. Acesse `http://localhost/softcar/`; a página inicial encaminha ao login em `frontend/login.html`.
+5. Acesse `http://localhost/softcar/`; a página inicial abre o catálogo. Use **Entrar** na navegação para acessar sua conta.
 
 O front-end deve ser acessado pelo Apache, não abrindo os HTML via `file://`, para que cookies de sessão e chamadas à API funcionem.
 
@@ -23,6 +23,8 @@ Em hospedagens compartilhadas, o MySQL pode aceitar conexões somente do própri
 O cadastro público (`frontend/cadastro.html`) cria somente contas de cliente/comprador; não há campo público para escolher privilégios. Entre com a conta administrativa de demonstração (`admin@softcar.local`, senha `123456`) e use **Administração > Contas de clientes e administradores** para criar clientes ou novos administradores. Troque a senha demonstrativa antes de publicar o sistema.
 
 O painel também permite criar, editar e excluir veículos; imagens podem ser enviadas como JPG, PNG ou WEBP de até 5 MB, ou vinculadas por uma URL HTTPS no campo da imagem. Os uploads ficam em `frontend/imagens/uploads/`, e a API grava o caminho/URL em `veiculos.imagem`. Garanta permissão de gravação para o Apache. As antigas fotos estáticas dos veículos foram removidas; os dados iniciais agora usam URLs externas. Mantenha `frontend/imagens/sem-imagem.svg` como imagem substituta e não apague a pasta de uploads. Logo, patrocinadores e wireframes são imagens estáticas separadas, ainda localizadas em `imagens/` na raiz. Ao substituir ou remover uma imagem enviada pelo painel, o arquivo antigo é removido automaticamente.
+
+O acesso administrativo também está disponível pelo link **Acesso administrativo** na tela de login. O painel permite criar, editar e excluir contas; não é possível excluir a própria conta nem contas com pagamentos vinculados.
 
 ## Organização
 
@@ -54,7 +56,7 @@ softcar/
 ### Endpoints principais
 
 - `auth.php`: `GET` retorna sessão/token CSRF; `POST` com `action=login`, `register` ou `logout`.
-- `admin/users.php`: `GET` lista contas e `POST` cria cliente ou administrador; exige sessão de administrador.
+- `admin/users.php`: `GET` lista, `POST` cria, `PUT` edita e `DELETE` remove contas; exige sessão de administrador.
 - `profile.php`: `GET` consulta o perfil; `PUT` atualiza dados do usuário autenticado.
 - `vehicles.php`: `GET` lista/consulta; `POST` cria; `PUT` edita; `DELETE` remove. Escritas exigem perfil administrador.
 - `payments.php`: `POST` grava uma simulação demonstrativa.
@@ -89,6 +91,7 @@ No React, chame, por exemplo, `fetch("/backend/api/auth.php", { credentials: "in
 - Perfil para editar nome, e-mail e senha, além de consultar simulações registradas.
 - Catálogo, galeria e tabela técnica alimentados pelos mesmos dados do banco.
 - Os 14 artigos usam fotos do Unsplash armazenadas em `frontend/imagens/artigos/`; a etapa de pagamento mostra a imagem do veículo escolhido.
+- Acesso administrativo separado, com gerenciamento de contas e veículos.
 - CRUD de veículos por perfil administrativo, com upload validado de imagens.
 - Simulador de parcelas no JavaScript e registro de formas de pagamento apenas para demonstração.
 

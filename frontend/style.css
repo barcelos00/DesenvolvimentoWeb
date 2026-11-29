@@ -70,6 +70,9 @@ nav {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
+    position: sticky;
+    top: 0;
+    z-index: 10;
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
     border-bottom: 3px solid #B3006B; 
 }
@@ -91,6 +94,20 @@ nav a {
 nav a:hover {
     background-color: #6e2066; 
     color: #B3006B; 
+}
+
+nav a.nav-login {
+    margin-left: auto;
+    margin-right: 14px;
+    padding: 10px 22px;
+    background-color: #B3006B;
+    border-radius: 6px;
+    font-size: 16px;
+}
+
+nav a.nav-login:hover {
+    background-color: #6e2066;
+    color: #ffffff;
 }
 
 .nav-identidade {
@@ -713,7 +730,6 @@ a:focus-visible {
     .grid-galeria {
         grid-template-columns: repeat(2, 1fr);
     }
-
     .pagamento-resumo {
         grid-template-columns: 1fr;
     }
@@ -728,4 +744,26 @@ a:focus-visible {
         padding: 18px;
         margin: 16px auto;
     }
+}
+
+.auth-link-admin {
+    text-align: center;
+    margin-top: 16px;
+}
+
+.auth-link-admin a {
+    display: inline-block;
+    color: #B3006B;
+    font-size: 16px;
+    text-decoration: none;
+    padding: 10px 20px;
+    border: 2px solid #B3006B;
+    border-radius: 12px;
+    transition: 0.2s;
+}
+
+.auth-link-admin a:hover {
+    background-color: #B3006B;
+    color: #ffffff;
+    text-decoration: none;
 }
