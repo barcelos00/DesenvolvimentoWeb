@@ -8,7 +8,7 @@ Sistema acadêmico para concessionária de veículos, com **backend PHP 8 / MySQ
 2. No painel do XAMPP, inicie **Apache** e **MySQL**. O backend conecta ao MySQL/MariaDB em `127.0.0.1:3306` por padrão.
 3. No phpMyAdmin, importe `backend/config/database.sql`. O script cria/seleciona `softcar`, as tabelas relacionadas e os dados iniciais.
 4. A conexão usa os valores padrão do XAMPP (`127.0.0.1:3306`, banco `softcar`, usuário `root`, senha vazia). Se precisar alterar esses valores, crie `backend/config/database.config.php` e edite a configuração. Esse arquivo é opcional e ignorado pelo Git.
-5. Acesse `http://localhost/softcar/`; a página inicial abre o catálogo. Use **Entrar** na navegação para acessar sua conta.
+5. Acesse `http://localhost/softcar/`; a página inicial abre o catálogo público. A navegação separa **Cliente: entrar** e **Administrador**.
 
 O front-end deve ser acessado pelo Apache, não abrindo os HTML via `file://`, para que cookies de sessão e chamadas à API funcionem.
 
@@ -20,11 +20,11 @@ Em hospedagens compartilhadas, o MySQL pode aceitar conexões somente do própri
 
 ### Contas de clientes e administradores
 
-O cadastro público (`frontend/cadastro.html`) cria somente contas de cliente/comprador; não há campo público para escolher privilégios. Entre com a conta administrativa de demonstração (`admin@softcar.local`, senha `123456`) e use **Administração > Contas de clientes e administradores** para criar clientes ou novos administradores. Troque a senha demonstrativa antes de publicar o sistema.
+O cadastro público (`frontend/cadastro.html`) cria somente contas de cliente/comprador; não há campo público para escolher privilégios. Na configuração inicial, abra `frontend/admin-login.html` e use **Criar meu acesso de administrador** para cadastrar seu próprio nome, e-mail e senha. Essa opção só funciona neste computador e enquanto não houver administrador configurado (ou se restar somente a antiga conta demonstrativa `admin@softcar.local`). Depois, use **Administração > Contas de clientes e administradores** para criar clientes ou outros administradores.
 
 O painel também permite criar, editar e excluir veículos; imagens podem ser enviadas como JPG, PNG ou WEBP de até 5 MB, ou vinculadas por uma URL HTTPS no campo da imagem. Os uploads ficam em `frontend/imagens/uploads/`, e a API grava o caminho/URL em `veiculos.imagem`. Garanta permissão de gravação para o Apache. As antigas fotos estáticas dos veículos foram removidas; os dados iniciais agora usam URLs externas. Mantenha `frontend/imagens/sem-imagem.svg` como imagem substituta e não apague a pasta de uploads. Logo, patrocinadores e wireframes são imagens estáticas separadas, ainda localizadas em `imagens/` na raiz. Ao substituir ou remover uma imagem enviada pelo painel, o arquivo antigo é removido automaticamente.
 
-O acesso administrativo também está disponível pelo link **Acesso administrativo** na tela de login. O painel permite criar, editar e excluir contas; não é possível excluir a própria conta nem contas com pagamentos vinculados.
+O acesso administrativo tem tela de login própria (`frontend/admin-login.html`) e só aceita contas com perfil de administrador. O login de cliente não aceita contas administrativas; clientes podem se cadastrar e iniciar a simulação de compra diretamente pelo catálogo. O painel permite criar, editar e excluir contas; não é possível excluir a própria conta nem contas com pagamentos vinculados.
 
 ## Organização
 

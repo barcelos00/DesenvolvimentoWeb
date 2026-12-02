@@ -88,16 +88,6 @@ INSERT IGNORE INTO marcas (nome) VALUES
 INSERT IGNORE INTO categorias (nome) VALUES
     ('Esportivos'), ('Premium'), ('Hatches'), ('Sedãs'), ('Usados');
 
--- Conta administrativa demonstrativa. A senha está armazenada como hash.
-INSERT INTO usuarios (nome, email, senha_hash, perfil)
-VALUES (
-    'Administrador SOFTCAR',
-    'admin@softcar.local',
-    '$2y$10$tmjgpCwRMGqiqaZaoZPpruLlOs34CSQkK0HY04hkI3j4czaYsP8bO',
-    'admin'
-)
-ON DUPLICATE KEY UPDATE email = VALUES(email);
-
 -- Veículos de exemplo. Os JOINs encontram os IDs da marca e da categoria.
 INSERT INTO veiculos (
     marca_id, categoria_id, modelo, descricao, motor, aceleracao_0_100,

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SOFTCAR - Login</title>
+    <title>SOFTCAR - Acesso do cliente</title>
     <link rel="stylesheet" href="style.css">
     <script src="app.js" defer></script>
 </head>
@@ -12,7 +12,7 @@
     <div id="app-status" class="app-status" role="status" aria-live="polite"></div>
     <main class="container auth-container">
         <div class="logo"><img src="../imagens/imagens_ex/logo.png" alt="Logo SOFTCAR"></div>
-        <h2>Entrar</h2>
+        <h2>Acesso do cliente</h2>
         <form id="login-form">
             <label for="email">E-mail</label>
             <input id="email" name="email" type="email" autocomplete="email" required>
@@ -20,9 +20,8 @@
             <input id="senha" name="senha" type="password" autocomplete="current-password" required>
             <button type="submit" class="btn-destaque">Entrar</button>
         </form>
-        <p class="auth-link">Ainda não tem conta? <a href="cadastro.html">Cadastre-se</a></p>
-        <p class="auth-link-admin"><a href="admin-login.html">Acesso administrativo</a></p>
-
+        <p class="auth-link">Ainda não tem conta? <a id="cadastro-link" href="cadastro.html">Cadastre-se</a></p>
+        <p class="auth-link-admin">É administrador? <a href="admin-login.html">Acesse por aqui</a></p>
     </main>
 </body>
 </html>

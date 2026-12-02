@@ -88,6 +88,13 @@
         image.src = path || fallback;
     }
 
+    function postLoginDestination() {
+        var returnTo = new URLSearchParams(window.location.search).get("retorno");
+        return returnTo && /^pagamento\.html\?veiculo=[1-9]\d*$/.test(returnTo)
+            ? returnTo
+            : "index.html";
+    }
+
     function renderNav(user) {
         var nav = document.getElementById("app-nav");
         if (!nav) {
@@ -114,10 +121,13 @@
             nav.appendChild(link);
         });
 
-        if (!user && page !== "login") {
-            var login = makeElement("a", "nav-login", "Entrar");
+        if (!user && page !== "login" && page !== "admin-login") {
+            var login = makeElement("a", "nav-login", "Cliente: entrar");
             login.href = "login.html";
             nav.appendChild(login);
+            var adminLogin = makeElement("a", "nav-admin-login", "Administrador");
+            adminLogin.href = "admin-login.html";
+            nav.appendChild(adminLogin);
         }
         if (!user) {
             return;
@@ -159,7 +169,7 @@
         return result.veiculos;
     }
 
-    function renderVehicleCard(vehicle) {
+    function renderVehicleCard(vehicle, user) {
         var article = makeElement("article", "carro");
         var imageWrap = makeElement("div", "carro-imagem");
         var image = makeElement("img");
@@ -186,7 +196,7 @@
         details.appendChild(data);
 
         var actions = makeElement("div", "acoes-veiculo");
-        if (vehicle.disponibilidade === "disponivel") {
+        if (vehicle.disponibilidade === "disponivel" && (!user || user.perfil === "cliente")) {
             var payment = makeElement("a", "botao-carro", "Simular pagamento");
             payment.href = "pagamento.html?veiculo=" + encodeURIComponent(vehicle.id);
             actions.appendChild(payment);
@@ -257,11 +267,11 @@
         calculate();
     }
 
-    async function initHome() {
+    async function initHome(user) {
         var vehicles = await loadVehicles();
         var list = document.getElementById("lista-veiculos");
         vehicles.forEach(function (vehicle) {
-            list.appendChild(renderVehicleCard(vehicle));
+            list.appendChild(renderVehicleCard(vehicle, user));
         });
         setupFinanceCalculator(vehicles);
 
@@ -680,13 +690,27 @@
         try {
             var session = await api("auth.php");
             csrfToken = session.csrfToken;
-            var isAuthPage = page === "login" || page === "cadastro" || page === "admin-login";
+            var isAuthPage = page === "login" || page === "cadastro" ||
+                page === "admin-login" || page === "admin-setup";
             if (isAuthPage && session.user) {
-                window.location.replace("index.html");
+                window.location.replace(
+                    page === "admin-login" && session.user.perfil === "admin"
+                        ? "admin.html"
+                        : "index.html"
+                );
+                return;
+            }
+            if (page === "admin-setup" && !session.adminSetupAvailable) {
+                window.location.replace("admin-login.html");
                 return;
             }
             if (document.body.dataset.protected === "true" && !session.user) {
-                window.location.replace("login.html");
+                var returnTo = window.location.pathname.split("/").pop() + window.location.search;
+                window.location.replace("login.html?retorno=" + encodeURIComponent(returnTo));
+                return;
+            }
+            if (page === "pagamento" && session.user.perfil !== "cliente") {
+                window.location.replace("admin.html");
                 return;
             }
             if (document.body.dataset.admin === "true" && session.user.perfil !== "admin") {
@@ -703,9 +727,12 @@
             } else if (page === "cadastro") {
                 initRegistration();
             } else if (page === "admin-login") {
+                document.getElementById("admin-setup-link").hidden = !session.adminSetupAvailable;
                 initAdminLogin();
+            } else if (page === "admin-setup") {
+                initAdminSetup();
             } else if (page === "home") {
-                await initHome();
+                await initHome(session.user);
             } else if (page === "galeria") {
                 await initGallery();
             } else if (page === "tabela") {
@@ -724,6 +751,11 @@
 
     function initLogin() {
         var form = document.getElementById("login-form");
+        var returnTo = new URLSearchParams(window.location.search).get("retorno");
+        var registrationLink = document.getElementById("cadastro-link");
+        if (returnTo && registrationLink && /^pagamento\.html\?veiculo=[1-9]\d*$/.test(returnTo)) {
+            registrationLink.href = "cadastro.html?retorno=" + encodeURIComponent(returnTo);
+        }
         form.addEventListener("submit", async function (event) {
             event.preventDefault();
             try {
@@ -735,7 +767,14 @@
                     }
                 });
                 csrfToken = result.csrfToken;
-                window.location.replace("index.html");
+                if (result.user.perfil !== "cliente") {
+                    await api("auth.php?acao=sair", { method: "POST", body: {} });
+                    var session = await api("auth.php");
+                    csrfToken = session.csrfToken;
+                    showMessage("Esta conta é administrativa. Use o acesso de administrador.", "mensagem-erro");
+                    return;
+                }
+                window.location.replace(postLoginDestination());
             } catch (error) {
                 showMessage(error.message, "mensagem-erro");
             }
@@ -744,6 +783,11 @@
 
     function initRegistration() {
         var form = document.getElementById("cadastro-form");
+        var returnTo = new URLSearchParams(window.location.search).get("retorno");
+        var loginLink = document.getElementById("login-link");
+        if (returnTo && loginLink && /^pagamento\.html\?veiculo=[1-9]\d*$/.test(returnTo)) {
+            loginLink.href = "login.html?retorno=" + encodeURIComponent(returnTo);
+        }
         form.addEventListener("submit", async function (event) {
             event.preventDefault();
             try {
@@ -757,7 +801,7 @@
                     }
                 });
                 csrfToken = result.csrfToken;
-                window.location.replace("index.html");
+                window.location.replace(postLoginDestination());
             } catch (error) {
                 showMessage(error.message, "mensagem-erro");
             }
@@ -783,6 +827,28 @@
                     showMessage("Esta conta não tem acesso administrativo.", "mensagem-erro");
                     return;
                 }
+                window.location.replace("admin.html");
+            } catch (error) {
+                showMessage(error.message, "mensagem-erro");
+            }
+        });
+    }
+
+    function initAdminSetup() {
+        var form = document.getElementById("admin-setup-form");
+        form.addEventListener("submit", async function (event) {
+            event.preventDefault();
+            try {
+                var result = await api("auth.php?acao=setup-admin", {
+                    method: "POST",
+                    body: {
+                        nome: form.elements.nome.value,
+                        email: form.elements.email.value,
+                        senha: form.elements.senha.value,
+                        confirmarSenha: form.elements.confirmarSenha.value
+                    }
+                });
+                csrfToken = result.csrfToken;
                 window.location.replace("admin.html");
             } catch (error) {
                 showMessage(error.message, "mensagem-erro");

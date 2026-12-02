@@ -96,16 +96,22 @@ nav a:hover {
     color: #B3006B; 
 }
 
-nav a.nav-login {
+nav a.nav-login,
+nav a.nav-admin-login {
     margin-left: auto;
-    margin-right: 14px;
     padding: 10px 22px;
     background-color: #B3006B;
     border-radius: 6px;
     font-size: 16px;
 }
 
-nav a.nav-login:hover {
+nav a.nav-admin-login {
+    margin-left: 0;
+    margin-right: 14px;
+}
+
+nav a.nav-login:hover,
+nav a.nav-admin-login:hover {
     background-color: #6e2066;
     color: #ffffff;
 }

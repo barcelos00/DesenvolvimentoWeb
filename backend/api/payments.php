@@ -2,6 +2,9 @@
 require_once __DIR__ . '/../includes/api.php';
 api_require_method('POST');
 $user = api_require_login();
+if ($user['perfil'] !== 'cliente') {
+    api_error('Somente clientes podem registrar uma simulação de compra.', 403);
+}
 api_verify_csrf();
 $data = api_json_body();
 $vehicleId = api_valid_id($data['veiculoId'] ?? null);
