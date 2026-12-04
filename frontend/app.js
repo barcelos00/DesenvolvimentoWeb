@@ -3,6 +3,26 @@
 
     var apiBase = "../backend/api/";
     var defaultVehicleImage = "imagens/sem-imagem.svg";
+    var serviceRegions = [
+        ["Brasília / Plano Piloto", -15.7939, -47.8828],
+        ["Asa Sul", -15.815, -47.89],
+        ["Taguatinga", -15.835, -48.055],
+        ["Ceilândia", -15.817, -48.108],
+        ["Águas Claras", -15.84, -48.026],
+        ["Gama", -16.016, -48.067],
+        ["Sobradinho", -15.65, -47.79],
+        ["Valparaíso de Goiás", -16.065, -47.975],
+        ["Luziânia", -16.252, -47.95],
+        ["Águas Lindas de Goiás", -15.761, -48.282]
+    ];
+    var negotiationStatuses = [
+        ["novo", "Recebida"],
+        ["em_contato", "Em contato"],
+        ["visita_agendada", "Visita agendada"],
+        ["proposta_enviada", "Proposta enviada"],
+        ["concluido", "Concluída"],
+        ["cancelado", "Cancelada"]
+    ];
     var csrfToken = "";
     var page = document.body.dataset.page;
     var status = document.getElementById("app-status");
@@ -73,6 +93,26 @@
         });
     }
 
+    function fillRegionOptions(select, selected) {
+        var placeholder = makeElement("option", "", "Selecione sua região");
+        placeholder.value = "";
+        placeholder.selected = true;
+        select.replaceChildren(placeholder);
+        serviceRegions.forEach(function (region) {
+            var option = makeElement("option", "", region[0]);
+            option.value = region[0];
+            select.appendChild(option);
+        });
+        select.value = selected || "";
+    }
+
+    function statusLabel(value) {
+        var status = negotiationStatuses.find(function (item) {
+            return item[0] === value;
+        });
+        return status ? status[1] : value;
+    }
+
     function setVehicleImage(image, path, fallbackPath, fallbackAlt) {
         var fallback = fallbackPath || defaultVehicleImage;
         image.onerror = function () {
@@ -111,9 +151,11 @@
                 ["Documentos", "documentos.html"],
                 ["Perfil", "perfil.html"]
             );
-            if (user.perfil === "admin") {
-                links.push(["Administração", "admin.html"]);
-            }
+            links.push([
+                "Negociações",
+                user.perfil === "admin" ? "admin.html#negociacoes" : "perfil.html#negociacoes"
+            ]);
+            if (user.perfil === "admin") links.push(["Administração", "admin.html"]);
         }
         links.forEach(function (item) {
             var link = makeElement("a", "", item[0]);
@@ -135,20 +177,6 @@
 
         var identity = makeElement("span", "nav-identidade", user.nome);
         nav.appendChild(identity);
-        var logout = makeElement("button", "sair", "Sair");
-        logout.type = "button";
-        logout.addEventListener("click", async function () {
-            try {
-                await api("auth.php?acao=sair", {
-                    method: "POST",
-                    body: {}
-                });
-                window.location.replace("index.html");
-            } catch (error) {
-                showMessage(error.message, "mensagem-erro");
-            }
-        });
-        nav.appendChild(logout);
     }
 
     function renderFooter() {
@@ -173,6 +201,8 @@
         var article = makeElement("article", "carro");
         var imageWrap = makeElement("div", "carro-imagem");
         var image = makeElement("img");
+        image.loading = "lazy";
+        image.decoding = "async";
         setVehicleImage(image, vehicle.imagem);
         image.alt = vehicle.marca + " " + vehicle.modelo;
         imageWrap.appendChild(image);
@@ -197,7 +227,7 @@
 
         var actions = makeElement("div", "acoes-veiculo");
         if (vehicle.disponibilidade === "disponivel" && (!user || user.perfil === "cliente")) {
-            var payment = makeElement("a", "botao-carro", "Simular pagamento");
+            var payment = makeElement("a", "botao-carro", "Iniciar negociação");
             payment.href = "pagamento.html?veiculo=" + encodeURIComponent(vehicle.id);
             actions.appendChild(payment);
         }
@@ -275,10 +305,6 @@
         });
         setupFinanceCalculator(vehicles);
 
-        var welcome = document.getElementById("boas-vindas");
-        welcome.addEventListener("click", function () {
-            window.alert("Bem-vindo à SOFTCAR!\n\nSua jornada rumo ao carro dos sonhos começa aqui.");
-        });
         var carousel = document.getElementById("destaque");
         var messages = [
             "Oferta especial: conheça nossa linha BMW.",
@@ -302,6 +328,8 @@
             var link = makeElement("a");
             link.href = "index.html#inicio";
             var image = makeElement("img");
+            image.loading = "lazy";
+            image.decoding = "async";
             setVehicleImage(image, vehicle.imagem);
             image.alt = vehicle.marca + " " + vehicle.modelo;
             link.appendChild(image);
@@ -365,8 +393,20 @@
     async function initProfile() {
         var result = await api("profile.php");
         var form = document.getElementById("perfil-form");
+        document.getElementById("sair-perfil").addEventListener("click", async function () {
+            try {
+                await api("auth.php?acao=sair", {
+                    method: "POST",
+                    body: {}
+                });
+                window.location.replace("login.html");
+            } catch (error) {
+                showMessage(error.message, "mensagem-erro");
+            }
+        });
         form.elements.nome.value = result.usuario.nome;
         form.elements.email.value = result.usuario.email;
+        fillRegionOptions(form.elements.regiao, result.usuario.regiao);
         form.addEventListener("submit", async function (event) {
             event.preventDefault();
             try {
@@ -375,51 +415,92 @@
                     body: {
                         nome: form.elements.nome.value,
                         email: form.elements.email.value,
+                        regiao: form.elements.regiao.value,
                         novaSenha: form.elements.novaSenha.value
                     }
                 });
                 form.elements.nome.value = response.usuario.nome;
                 form.elements.email.value = response.usuario.email;
+                form.elements.regiao.value = response.usuario.regiao || "";
                 form.elements.novaSenha.value = "";
                 var identity = document.querySelector(".nav-identidade");
                 if (identity) {
                     identity.textContent = response.usuario.nome;
                 }
+                renderNearbyStores(result.lojas, response.usuario.regiao);
                 showMessage(response.message, "mensagem-sucesso");
             } catch (error) {
                 showMessage(error.message, "mensagem-erro");
             }
         });
 
-        var history = document.getElementById("historico-pagamentos");
-        if (result.pagamentos.length === 0) {
-            history.appendChild(makeElement("p", "", "Você ainda não registrou simulações."));
+        var history = document.getElementById("historico-negociacoes");
+        if (result.negociacoes.length === 0) {
+            history.appendChild(makeElement("p", "", "Você ainda não iniciou uma negociação."));
+        } else {
+            var table = makeElement("table");
+            var head = makeElement("thead");
+            var headerRow = makeElement("tr");
+            ["Veículo", "Interesse", "Status", "Última atualização"].forEach(function (label) {
+                headerRow.appendChild(makeElement("th", "", label));
+            });
+            head.appendChild(headerRow);
+            table.appendChild(head);
+            var body = makeElement("tbody");
+            result.negociacoes.forEach(function (negotiation) {
+                var row = makeElement("tr");
+                [
+                    negotiation.marca + " " + negotiation.modelo,
+                    negotiation.interesse,
+                    statusLabel(negotiation.status),
+                    new Date(negotiation.atualizado_em.replace(" ", "T")).toLocaleString("pt-BR")
+                ].forEach(function (value) {
+                    row.appendChild(makeElement("td", "", value));
+                });
+                body.appendChild(row);
+            });
+            table.appendChild(body);
+            history.appendChild(table);
+        }
+        renderNearbyStores(result.lojas, result.usuario.regiao);
+    }
+
+    function renderNearbyStores(stores, regionName) {
+        var list = document.getElementById("lojas-proximas");
+        list.replaceChildren();
+        var home = serviceRegions.find(function (region) {
+            return region[0] === regionName;
+        });
+        if (!home) {
+            list.appendChild(makeElement("p", "", "Informe sua região no perfil para comparar a distância das lojas."));
             return;
         }
-        var table = makeElement("table");
-        var head = makeElement("thead");
-        var headerRow = makeElement("tr");
-        ["Veículo", "Valor", "Forma", "Status", "Data"].forEach(function (label) {
-            headerRow.appendChild(makeElement("th", "", label));
+
+        stores.map(function (store) {
+            var latitude = Number(store.latitude) * Math.PI / 180;
+            var homeLatitude = home[1] * Math.PI / 180;
+            var latitudeDelta = latitude - homeLatitude;
+            var longitudeDelta = (Number(store.longitude) - home[2]) * Math.PI / 180;
+            var haversine = Math.sin(latitudeDelta / 2) ** 2 +
+                Math.cos(homeLatitude) * Math.cos(latitude) * Math.sin(longitudeDelta / 2) ** 2;
+            return { store: store, distance: Math.round(6371 * 2 * Math.asin(Math.sqrt(haversine))) };
+        }).sort(function (first, second) {
+            return first.distance - second.distance;
+        }).forEach(function (entry) {
+            var card = makeElement("article", "loja-item");
+            card.append(
+                makeElement("h3", "", entry.store.nome),
+                makeElement("p", "", entry.store.endereco),
+                makeElement("strong", entry.distance <= 15 ? "loja-perto" : "loja-longe",
+                    (entry.distance <= 15 ? "Perto" : "Longe") + " · aproximadamente " + entry.distance + " km")
+            );
+            var mapLink = makeElement("a", "botao-carro", "Ver no mapa");
+            mapLink.href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(entry.store.endereco);
+            mapLink.target = "_blank";
+            mapLink.rel = "noopener noreferrer";
+            card.appendChild(mapLink);
+            list.appendChild(card);
         });
-        head.appendChild(headerRow);
-        table.appendChild(head);
-        var body = makeElement("tbody");
-        result.pagamentos.forEach(function (payment) {
-            var row = makeElement("tr");
-            [
-                payment.marca + " " + payment.modelo,
-                formatCurrency(payment.valor),
-                payment.forma,
-                payment.status,
-                new Date(payment.criado_em.replace(" ", "T")).toLocaleString("pt-BR")
-            ].forEach(function (value) {
-                row.appendChild(makeElement("td", "", value));
-            });
-            body.appendChild(row);
-        });
-        table.appendChild(body);
-        history.appendChild(table);
     }
 
     function setAdminForm(vehicle) {
@@ -531,6 +612,67 @@
         });
         await refresh();
         await initAdminUsers();
+        await initAdminNegotiations();
+    }
+
+    async function initAdminNegotiations() {
+        var list = document.getElementById("admin-negociacoes");
+        var result = await api("admin/negotiations.php");
+        list.replaceChildren();
+        if (result.negociacoes.length === 0) {
+            list.appendChild(makeElement("p", "", "Nenhuma negociação recebida."));
+            return;
+        }
+        var table = makeElement("table");
+        var head = makeElement("thead");
+        var header = makeElement("tr");
+        ["Cliente", "Contato", "Região", "Veículo", "Interesse", "Status"].forEach(function (label) {
+            header.appendChild(makeElement("th", "", label));
+        });
+        head.appendChild(header);
+        table.appendChild(head);
+        var body = makeElement("tbody");
+        result.negociacoes.forEach(function (negotiation) {
+            var row = makeElement("tr");
+            [
+                negotiation.nome,
+                negotiation.telefone + " · " + negotiation.email,
+                negotiation.regiao,
+                negotiation.marca + " " + negotiation.modelo,
+                negotiation.interesse
+            ].forEach(function (value) {
+                row.appendChild(makeElement("td", "", value));
+            });
+            var statusCell = makeElement("td");
+            var statusSelect = makeElement("select", "status-negociacao");
+            statusSelect.setAttribute("aria-label", "Status da negociação de " + negotiation.nome);
+            negotiationStatuses.forEach(function (status) {
+                var option = makeElement("option", "", status[1]);
+                option.value = status[0];
+                statusSelect.appendChild(option);
+            });
+            statusSelect.value = negotiation.status;
+            statusSelect.addEventListener("change", async function () {
+                statusSelect.disabled = true;
+                try {
+                    var update = await api("admin/negotiations.php?id=" + encodeURIComponent(negotiation.id), {
+                        method: "PUT",
+                        body: { status: statusSelect.value }
+                    });
+                    showMessage(update.message, "mensagem-sucesso");
+                } catch (error) {
+                    statusSelect.value = negotiation.status;
+                    showMessage(error.message, "mensagem-erro");
+                } finally {
+                    statusSelect.disabled = false;
+                }
+            });
+            statusCell.appendChild(statusSelect);
+            row.appendChild(statusCell);
+            body.appendChild(row);
+        });
+        table.appendChild(body);
+        list.appendChild(table);
     }
 
     function setUserForm(user) {
@@ -634,7 +776,7 @@
         await refresh();
     }
 
-    async function initPayment() {
+    async function initNegotiation() {
         var vehicleId = new URLSearchParams(window.location.search).get("veiculo");
         if (!vehicleId || !/^[1-9]\d*$/.test(vehicleId)) {
             throw new Error("Veículo inválido.");
@@ -662,6 +804,10 @@
         );
         summary.replaceChildren(image, details);
         var form = document.getElementById("pagamento-form");
+        var profile = await api("profile.php");
+        form.elements.nome.value = profile.usuario.nome;
+        form.elements.email.value = profile.usuario.email;
+        fillRegionOptions(form.elements.regiao, profile.usuario.regiao);
         if (vehicle.disponibilidade !== "disponivel") {
             form.hidden = true;
             showMessage("Este veículo está indisponível no momento.", "mensagem-erro");
@@ -670,13 +816,20 @@
         form.addEventListener("submit", async function (event) {
             event.preventDefault();
             try {
-                var result = await api("payments.php", {
+                var result = await api("negotiations.php", {
                     method: "POST",
-                    body: { veiculoId: vehicle.id, forma: form.elements.forma.value }
+                    body: {
+                        veiculoId: vehicle.id,
+                        nome: form.elements.nome.value,
+                        interesse: form.elements.interesse.value,
+                        telefone: form.elements.telefone.value,
+                        email: form.elements.email.value,
+                        regiao: form.elements.regiao.value
+                    }
                 });
                 form.hidden = true;
                 showMessage(result.message, "mensagem-sucesso");
-                var profileLink = makeElement("a", "", "Ver minhas simulações");
+                var profileLink = makeElement("a", "", "Acompanhar negociação no perfil");
                 profileLink.href = "perfil.html";
                 summary.appendChild(profileLink);
             } catch (error) {
@@ -709,7 +862,7 @@
                 window.location.replace("login.html?retorno=" + encodeURIComponent(returnTo));
                 return;
             }
-            if (page === "pagamento" && session.user.perfil !== "cliente") {
+            if (page === "negociacao" && session.user.perfil !== "cliente") {
                 window.location.replace("admin.html");
                 return;
             }
@@ -741,8 +894,8 @@
                 await initProfile();
             } else if (page === "admin") {
                 await initAdmin();
-            } else if (page === "pagamento") {
-                await initPayment();
+            } else if (page === "negociacao") {
+                await initNegotiation();
             }
         } catch (error) {
             showMessage(error.message, "mensagem-erro");

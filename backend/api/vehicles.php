@@ -137,7 +137,7 @@ if ($method === 'DELETE') {
         if ($exception->getCode() !== '23000') {
             throw $exception;
         }
-        api_error('Veículos com pagamentos vinculados não podem ser excluídos.', 409);
+        api_error('Veículos com negociações vinculadas não podem ser excluídos.', 409);
     }
 
     removeUploadedVehicleImage(is_string($image) ? $image : null);

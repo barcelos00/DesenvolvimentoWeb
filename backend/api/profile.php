@@ -6,7 +6,7 @@ $pdo = db();
 $userId = (int) $user['id'];
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-    $query = $pdo->prepare('SELECT nome, email FROM usuarios WHERE id = :id');
+    $query = $pdo->prepare('SELECT nome, email, regiao FROM usuarios WHERE id = :id');
     $query->execute(['id' => $userId]);
     $profile = $query->fetch();
     if ($profile === false) {
@@ -14,15 +14,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     }
 
     $history = $pdo->prepare(
-        'SELECT p.id, p.valor, p.forma, p.status, p.criado_em, v.modelo, m.nome AS marca
-         FROM pagamentos p
-         JOIN veiculos v ON v.id = p.veiculo_id
+        'SELECT n.id, n.nome, n.interesse, n.telefone, n.email, n.regiao, n.status,
+                n.criado_em, n.atualizado_em, v.modelo, m.nome AS marca
+         FROM negociacoes n
+         JOIN veiculos v ON v.id = n.veiculo_id
          JOIN marcas m ON m.id = v.marca_id
-         WHERE p.usuario_id = :usuario_id
-         ORDER BY p.criado_em DESC'
+         WHERE n.usuario_id = :usuario_id
+         ORDER BY n.criado_em DESC'
     );
     $history->execute(['usuario_id' => $userId]);
-    api_json(['usuario' => $profile, 'pagamentos' => $history->fetchAll()]);
+    $stores = $pdo->query(
+        'SELECT id, nome, regiao, endereco, latitude, longitude FROM lojas ORDER BY id'
+    )->fetchAll();
+    api_json([
+        'usuario' => $profile,
+        'negociacoes' => $history->fetchAll(),
+        'lojas' => $stores,
+    ]);
 }
 
 api_require_method('PUT');
@@ -30,18 +38,27 @@ api_verify_csrf();
 $data = api_json_body();
 $name = trim((string) ($data['nome'] ?? ''));
 $email = strtolower(trim((string) ($data['email'] ?? '')));
+$region = trim((string) ($data['regiao'] ?? ''));
 $newPassword = (string) ($data['novaSenha'] ?? '');
+$regions = [
+    'Brasília / Plano Piloto', 'Asa Sul', 'Taguatinga', 'Ceilândia',
+    'Águas Claras', 'Gama', 'Sobradinho', 'Valparaíso de Goiás',
+    'Luziânia', 'Águas Lindas de Goiás'
+];
 
 if ($name === '' || strlen($name) > 120 || !filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 190) {
     api_error('Informe nome e e-mail válidos.', 400);
+}
+if ($region !== '' && !in_array($region, $regions, true)) {
+    api_error('Selecione uma região do DF e entorno.', 400);
 }
 if ($newPassword !== '' && strlen($newPassword) < 6) {
     api_error('A nova senha precisa ter pelo menos 6 caracteres.', 400);
 }
 
 try {
-    $sql = 'UPDATE usuarios SET nome = :nome, email = :email';
-    $values = ['nome' => $name, 'email' => $email, 'id' => $userId];
+    $sql = 'UPDATE usuarios SET nome = :nome, email = :email, regiao = :regiao';
+    $values = ['nome' => $name, 'email' => $email, 'regiao' => $region ?: null, 'id' => $userId];
     if ($newPassword !== '') {
         $sql .= ', senha_hash = :senha_hash';
         $values['senha_hash'] = password_hash($newPassword, PASSWORD_DEFAULT);
@@ -57,4 +74,7 @@ try {
 
 $_SESSION['user']['nome'] = $name;
 $_SESSION['user']['email'] = $email;
-api_json(['usuario' => api_current_user(), 'message' => 'Perfil atualizado com sucesso.']);
+api_json([
+    'usuario' => array_merge(api_current_user(), ['regiao' => $region ?: null]),
+    'message' => 'Perfil atualizado com sucesso.',
+]);

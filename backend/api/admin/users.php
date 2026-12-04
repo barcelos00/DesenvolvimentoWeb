@@ -40,7 +40,7 @@ if ($method === 'DELETE') {
         if ($exception->getCode() !== '23000') {
             throw $exception;
         }
-        api_error('Contas com simulações de pagamento vinculadas não podem ser excluídas.', 409);
+        api_error('Contas com negociações vinculadas não podem ser excluídas.', 409);
     }
 
     api_json(['message' => 'Conta removida.']);

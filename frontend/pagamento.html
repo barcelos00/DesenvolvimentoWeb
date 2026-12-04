@@ -3,26 +3,29 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SOFTCAR - Pagamento demonstrativo</title>
+    <title>SOFTCAR - Iniciar negociação</title>
     <link rel="stylesheet" href="style.css">
     <script src="app.js" defer></script>
 </head>
-<body data-page="pagamento" data-protected="true">
+<body data-page="negociacao" data-protected="true">
     <nav id="app-nav"></nav>
     <div id="app-status" class="app-status" role="status" aria-live="polite"></div>
     <main class="container auth-container pagamento-container">
-        <h2>Pagamento demonstrativo</h2>
+        <h2>Iniciar negociação</h2>
         <div id="resumo-veiculo" class="pagamento-resumo">Carregando veículo...</div>
-        <p class="aviso-demonstracao">Esta etapa é apenas uma simulação acadêmica. Não informe dados de cartão; nenhuma cobrança será realizada.</p>
         <form id="pagamento-form">
-            <label for="forma">Forma para a simulação</label>
-            <select id="forma" name="forma" required>
-                <option value="">Selecione</option>
-                <option value="pix">PIX (demonstrativo)</option>
-                <option value="cartao">Cartão (demonstrativo; sem dados do cartão)</option>
-                <option value="financiamento">Financiamento (demonstrativo)</option>
-            </select>
-            <button class="btn-destaque" type="submit">Registrar simulação</button>
+            <label for="negociacao-nome">Nome</label>
+            <input id="negociacao-nome" name="nome" maxlength="120" autocomplete="name" required>
+            <label for="negociacao-interesse">O que você gostaria de saber sobre este carro?</label>
+            <textarea id="negociacao-interesse" name="interesse" rows="4" maxlength="2000" required></textarea>
+            <label for="negociacao-telefone">Telefone</label>
+            <input id="negociacao-telefone" name="telefone" type="tel" maxlength="30" autocomplete="tel" required>
+            <label for="negociacao-email">E-mail</label>
+            <input id="negociacao-email" name="email" type="email" maxlength="190" autocomplete="email" required>
+            <label for="negociacao-regiao">Região onde mora</label>
+            <select id="negociacao-regiao" name="regiao" required></select>
+            <p class="aviso-demonstracao">Atenção: atendimento apenas no DF e entorno. Seus dados serão enviados ao perfil do ADM para acompanhamento da negociação.</p>
+            <button class="btn-destaque" type="submit">Enviar negociação</button>
         </form>
     </main>
     <footer id="app-footer"></footer>

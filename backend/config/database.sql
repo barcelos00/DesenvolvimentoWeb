@@ -11,6 +11,7 @@ CREATE TABLE IF NOT EXISTS usuarios (
     email VARCHAR(190) NOT NULL,
     senha_hash VARCHAR(255) NOT NULL,
     perfil ENUM('cliente', 'admin') NOT NULL DEFAULT 'cliente',
+    regiao VARCHAR(80) NULL,
     criado_em TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     atualizado_em TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
@@ -62,23 +63,45 @@ CREATE TABLE IF NOT EXISTS veiculos (
 -- Mantém compatibilidade com bancos criados por versões anteriores.
 ALTER TABLE veiculos MODIFY imagem VARCHAR(2048) NULL;
 
--- Registra as simulações feitas por usuários para cada veículo.
-CREATE TABLE IF NOT EXISTS pagamentos (
+-- Registra o contato de clientes interessados em veículos.
+CREATE TABLE IF NOT EXISTS negociacoes (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     usuario_id BIGINT UNSIGNED NOT NULL,
     veiculo_id BIGINT UNSIGNED NOT NULL,
-    valor DECIMAL(12, 2) NOT NULL,
-    forma ENUM('pix', 'cartao', 'financiamento') NOT NULL,
-    status ENUM('simulado') NOT NULL DEFAULT 'simulado',
+    nome VARCHAR(120) NOT NULL,
+    interesse TEXT NOT NULL,
+    telefone VARCHAR(30) NOT NULL,
+    email VARCHAR(190) NOT NULL,
+    regiao VARCHAR(80) NOT NULL,
+    status ENUM('novo', 'em_contato', 'visita_agendada', 'proposta_enviada', 'concluido', 'cancelado') NOT NULL DEFAULT 'novo',
     criado_em TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    atualizado_em TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
-    KEY idx_pagamentos_usuario (usuario_id),
-    KEY idx_pagamentos_veiculo (veiculo_id),
-    CONSTRAINT fk_pagamentos_usuario FOREIGN KEY (usuario_id)
+    KEY idx_negociacoes_usuario (usuario_id),
+    KEY idx_negociacoes_veiculo (veiculo_id),
+    KEY idx_negociacoes_status (status),
+    CONSTRAINT fk_negociacoes_usuario FOREIGN KEY (usuario_id)
         REFERENCES usuarios (id) ON UPDATE CASCADE ON DELETE RESTRICT,
-    CONSTRAINT fk_pagamentos_veiculo FOREIGN KEY (veiculo_id)
+    CONSTRAINT fk_negociacoes_veiculo FOREIGN KEY (veiculo_id)
         REFERENCES veiculos (id) ON UPDATE CASCADE ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Lojas demonstrativas no DF e entorno. Coordenadas servem para estimar proximidade.
+CREATE TABLE IF NOT EXISTS lojas (
+    id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    nome VARCHAR(120) NOT NULL,
+    regiao VARCHAR(80) NOT NULL,
+    endereco VARCHAR(255) NOT NULL,
+    latitude DECIMAL(10, 7) NOT NULL,
+    longitude DECIMAL(10, 7) NOT NULL,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_lojas_nome (nome)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT IGNORE INTO lojas (nome, regiao, endereco, latitude, longitude) VALUES
+    ('SOFTCAR Asa Sul', 'Asa Sul', 'SCLS 108, Asa Sul, Brasília - DF', -15.8150000, -47.8900000),
+    ('SOFTCAR Taguatinga', 'Taguatinga', 'Taguatinga Centro, Brasília - DF', -15.8350000, -48.0550000),
+    ('SOFTCAR Gama', 'Gama', 'Setor Central, Gama - DF', -16.0160000, -48.0670000);
 
 -- Dados básicos para preencher as listas de marca e categoria.
 INSERT IGNORE INTO marcas (nome) VALUES
