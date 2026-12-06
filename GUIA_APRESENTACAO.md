@@ -14,43 +14,48 @@ Apresentar a SOFTCAR como um catálogo de veículos com cadastro de clientes, in
 
 ## Divisão em quatro falas
 
-### 1. Victor Barcelos: visão geral e catálogo
+Esta divisão organiza quem apresenta cada parte; não representa necessariamente a autoria de cada funcionalidade.
+
+### 1. Victor Barcelos: abertura e catálogo
 
 **Arquivos principais:** `frontend/index.html`, `frontend/app.js` e `frontend/style.css`.
 
-**Fala sugerida:** “A SOFTCAR é uma concessionária digital. O catálogo apresenta veículos e suas informações; a interface é feita em HTML e CSS, e o JavaScript carrega os dados do backend. A partir de cada veículo, o cliente pode iniciar uma negociação.”
+**Fala sugerida:** “A SOFTCAR é uma concessionária digital. O catálogo apresenta veículos e suas informações, e o cliente pode iniciar uma negociação a partir de cada veículo.”
 
-**Demonstração:** mostrar a página inicial, um veículo e a estimativa de parcelas. Reforçar que a estimativa é demonstrativa, sem juros e sem cobrança.
+**Demonstração:** fazer uma apresentação breve da página inicial e mostrar um veículo. A estimativa de parcelas será explicada no fluxo do cliente.
 
-**Transição:** “Agora vamos acompanhar o caminho do cliente depois que ele escolhe um carro.”
+**Transição:** “Agora vamos ver como o planejamento das telas se relaciona com a experiência de quem usa o sistema.”
 
-### 2. Gabriel Henrique: experiência do cliente
 
-**Arquivos principais:** `frontend/cadastro.html`, `frontend/login.html`, `frontend/pagamento.html`, `frontend/perfil.html` e os fluxos correspondentes em `frontend/app.js`.
+### 2. Gabriel Henrique: documentação e requisitos
 
-**Fala sugerida:** “O cliente cria uma conta, escolhe um veículo e envia seus dados de contato, interesse e região. No perfil, acompanha o status da negociação e compara lojas por distância aproximada da região informada.”
+**Arquivos principais:** documentação do projeto, incluindo `README.md` e `frontend/documentos.html`, e telas de cadastro, login, negociação e perfil.
 
-**Demonstração:** entrar com a conta de cliente, abrir uma negociação de teste e mostrar o perfil. Apontar o aviso de atendimento no DF e entorno e o link de mapa das lojas.
+**Fala sugerida:** “A documentação reúne os objetivos e requisitos do projeto. Entre eles estão consultar o catálogo, criar uma conta, iniciar uma negociação e acompanhar seu andamento; para a administração, gerenciar veículos, usuários e negociações.”
 
-**Transição:** “Essas ações passam por uma API, que valida a sessão e os dados antes de gravar.”
+**Demonstração:** apresentar a documentação e relacionar os requisitos com as telas e etapas correspondentes no sistema. Mostrar brevemente como o cliente envia uma negociação e acompanha seu status.
 
-### 3. Lucas Werneck: API e segurança
+**Transição:** “Agora o Werneck vai mostrar como o backend atende esses requisitos e como a equipe administra as negociações.”
 
-**Arquivos principais:** `backend/includes/api.php`, `backend/api/auth.php`, `backend/api/negotiations.php` e `backend/api/profile.php`.
-
-**Fala sugerida:** “O backend é uma API em PHP. Ele verifica sessão, perfil de acesso, token CSRF e os campos recebidos; as consultas ao banco usam PDO e parâmetros preparados. Assim, a proteção não depende apenas dos controles visuais do navegador.”
-
-**Demonstração:** apontar no código a validação de cliente em `negotiations.php` e a exigência de administrador na API de gestão, sem percorrer cada função.
-
-**Transição:** “Por fim, vamos ver onde os dados ficam e como a equipe administra o atendimento.”
-
-### 4. Victor Silva: banco e administração
+### 3. Victor Silva: wireframes e experiência de uso
 
 **Arquivos principais:** `backend/config/database.sql`, `backend/config/migrar_pagamentos_para_negociacoes.sql`, `backend/api/vehicles.php`, `backend/api/admin/users.php`, `backend/api/admin/negotiations.php` e `frontend/admin.html`.
 
-**Fala sugerida:** “O banco relaciona usuários, veículos, negociações e lojas. No painel, o ADM gerencia veículos e contas e atualiza o andamento de cada negociação; essa mudança volta a aparecer no perfil do cliente.”
+**Fala sugerida:** “O backend é uma API em PHP que valida sessão, perfil de acesso, token CSRF e dados recebidos; as consultas usam PDO e parâmetros preparados. O banco relaciona usuários, veículos, negociações e lojas. No painel, o ADM gerencia veículos e contas e atualiza negociações, e essa mudança aparece no perfil do cliente.”
 
-**Demonstração:** abrir a fila no painel, alterar um status de teste e mostrar o resultado no perfil do cliente. Encerrar reforçando que a distância das lojas é aproximada e que não há pagamento real.
+**Demonstração:** apontar brevemente a validação de acesso na API e, em seguida, abrir a fila no painel, alterar um status de teste e mostrar o resultado no perfil do cliente. Encerrar reforçando que a distância das lojas é aproximada e que não há pagamento real.
+
+
+### 4. Lucas Werneck: backend, dados e administração
+
+**Arquivos principais:** `frontend/documentos.html` (wireframes) e telas correspondentes em `frontend/index.html`, `frontend/cadastro.html`, `frontend/login.html` e `frontend/perfil.html`.
+
+**Fala sugerida:** “Os wireframes ajudaram a planejar a organização e a navegação das telas. A partir deles, podemos acompanhar o caminho do usuário: conhecer os veículos, acessar ou criar uma conta e consultar as informações da negociação no perfil.”
+
+**Demonstração:** apresentar os wireframes e relacionar suas telas com a versão implementada. Navegar pelo cadastro ou login até o perfil e mostrar a estimativa demonstrativa de parcelas. Descrever os wireframes como trabalho executado por Victor Silva com direcionamento de outro integrante, sem atribuir a ele decisões ou implementação que foram conduzidas por outros.
+
+**Transição:** “Essa experiência atende a requisitos que foram registrados e organizados na documentação do projeto.”
+
 
 ## Fluxo resumido
 

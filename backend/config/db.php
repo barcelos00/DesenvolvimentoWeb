@@ -38,7 +38,7 @@ function db(): PDO
     }
 
     $host = getenv('SOFTCAR_DB_HOST') ?: ($config['host'] ?? '127.0.0.1');
-    $portValue = getenv('SOFTCAR_DB_PORT') ?: ($config['port'] ?? 3307);
+    $portValue = getenv('SOFTCAR_DB_PORT') ?: ($config['port'] ?? 3306);
     $port = filter_var($portValue, FILTER_VALIDATE_INT);
     $name = getenv('SOFTCAR_DB_NAME') ?: ($config['name'] ?? 'softcar');
     $user = getenv('SOFTCAR_DB_USER') ?: ($config['user'] ?? 'root');
