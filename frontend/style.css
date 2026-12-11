@@ -11,6 +11,16 @@ p {
     color: #fafafa;
     font-weight: bold;
 }
+
+a,
+a:visited {
+    color: var(--brand-accent);
+}
+
+a:hover {
+    color: #ff5a67;
+}
+
  /* CENTRALIZAR O CONTEÚDO */
 .container {
     padding: 30px;
@@ -71,7 +81,7 @@ h3 {
     align-items: center;
     margin: -4px 0 22px;
     overflow: hidden;
-    background: #080808;
+    background: #171719;
     border: 1px solid #383838;
     border-bottom: 4px solid #e50918;
 }
@@ -263,7 +273,7 @@ footer {
 .btn-destaque:hover {
     background-color: var(--brand-accent);
     color: #ffffff;
-    box-shadow: 0 8px 15px rgba(110, 32, 102, 0.5);
+    box-shadow: 0 8px 15px rgba(229, 9, 24, 0.5);
     transform: translateY(-3px);
 }
 
@@ -293,9 +303,10 @@ footer {
 
 .link-item:hover {
     background-color: var(--brand-accent);
+    color: #ffffff;
     transform: translateX(10px);
     border-left: 3px solid var(--brand-accent);
-    box-shadow: 0 4px 12px rgba(110, 32, 102, 0.4);
+    box-shadow: 0 4px 12px rgba(229, 9, 24, 0.4);
 }
 
 /* Citações */
@@ -303,7 +314,7 @@ footer {
     max-width: 800px;
     margin: 40px auto;
     padding: 25px 35px;
-    background-color: rgba(110, 32, 102, 0.1);
+    background-color: rgba(229, 9, 24, 0.1);
     border-left: 4px solid var(--brand-accent);
     border-radius: 6px;
     text-align: center;
@@ -378,7 +389,7 @@ footer {
     height: 45px;
     margin-top: 15px;
     background-color: transparent;
-    color: #e5e0e3;
+    color: #ffffff;
     border: 2px solid var(--brand-accent);
     text-decoration: none;
     border-radius: 5px;
@@ -387,6 +398,10 @@ footer {
     font-family: inherit;
     cursor: pointer;
     transition: 0.3s;
+}
+
+.botao-carro:visited {
+    color: #ffffff;
 }
 
 .botao-carro:hover {
@@ -501,7 +516,7 @@ table { width: 100%; border-collapse: collapse; margin-top: 20px; }
 th, td { border: 1px solid #333; padding: 12px; text-align: center; color: #e0e0e0; }
 
 /* CABEÇALHO */
-.bg-row1-1 {background:#3d1438;} .bg-row1-2 {background:#471742;} .bg-row1-3 {background:#521a4c;} .bg-row1-4 {background:#5c1d56;} .bg-row1-5 {background:#662060;}
+.bg-row1-1 {background:#8b1e2d;} .bg-row1-2 {background:#a31f2d;} .bg-row1-3 {background:#bd0713;} .bg-row1-4 {background:#e50918;} .bg-row1-5 {background:#e50918;}
 
 /* CORPO */
 .bg-row2-1 {background:#181818;} .bg-row2-2 {background:#1a1a1c;} .bg-row2-3 {background:#1c1c1f;} .bg-row2-4 {background:#1e1e21;}
@@ -700,7 +715,7 @@ a:focus-visible {
 
 .aviso-demonstracao {
     padding: 14px;
-    background-color: rgba(179, 0, 107, 0.12);
+    background-color: rgba(229, 9, 24, 0.12);
     border-left: 4px solid var(--brand-accent);
 }
 
@@ -840,7 +855,7 @@ a:focus-visible {
     margin: 16px auto;
     padding: 12px 18px;
     color: #ffffff;
-    background: #272027;
+    background: #2a1f22;
     border-left: 4px solid var(--brand-accent);
 }
 
@@ -1077,6 +1092,11 @@ nav a.nav-admin-login:hover {
     color: var(--text-muted);
 }
 
+.carro-dados p {
+    color: #4caf50;
+    font-weight: bold;
+}
+
 .botao-carro {
     border-color: var(--brand-accent);
     border-radius: 6px;
@@ -1214,8 +1234,12 @@ nav a {
     position: relative;
     padding: 12px 14px;
     border-radius: 7px;
-    color: #e8e9eb;
+    color: #ffffff;
     transition: background-color 160ms ease, color 160ms ease, transform 160ms ease;
+}
+
+nav a:visited {
+    color: #ffffff;
 }
 
 nav a:not(.nav-login):not(.nav-admin-login)::after {
@@ -1265,23 +1289,26 @@ nav a.nav-admin-login {
     margin-left: 0;
     margin-right: 0;
     padding: 11px 16px;
-    border: 1px solid transparent;
+    border: 1px solid #383838;
+    border-bottom: 4px solid var(--brand-accent);
     border-radius: 7px;
     font-size: 15px;
 }
 
 nav a.nav-login {
     margin-left: auto;
-    background: var(--brand-accent);
+    background: #171719;
+    color: #ffffff;
 }
 
 nav a.nav-admin-login {
-    background: #26282c;
-    border-color: #45474d;
+    background: #171719;
+    color: #ffffff;
 }
 
 nav a.nav-login:hover,
 nav a.nav-admin-login:hover {
+    background: #171719;
     color: #ffffff;
     transform: translateY(-1px);
 }
